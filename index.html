@@ -127,11 +127,43 @@ select.inp-status{cursor:pointer;}
 .c-muted{color:var(--muted);}.c-blue{color:var(--blue);}.c-orange{color:var(--orange);}
 .bold{font-weight:700;}.semi{font-weight:600;}
 
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav{display:none;}
+
 @media(max-width:860px){
-  .sb{width:54px;}.sb-top>*:not(.sb-name){display:none;}.sb-name{font-size:11px;}.nav-grp{display:none;}
-  .nav-it span{display:none;}.nav-it{justify-content:center;padding:11px;}.main{margin-left:54px;padding:16px;}
+  .sb{display:none;}
+  .main{margin-left:0;padding:14px 12px 90px;}
   .g4{grid-template-columns:repeat(2,1fr);}.g3{grid-template-columns:1fr 1fr;}.g2{grid-template-columns:1fr;}
   .nw-banner{flex-direction:column;}
+
+  .bottom-nav{
+    display:flex;
+    position:fixed;bottom:0;left:0;right:0;
+    background:#0A1828;
+    border-top:1px solid #1C3358;
+    z-index:999;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    padding:0;
+    height:68px;
+  }
+  .bottom-nav::-webkit-scrollbar{display:none;}
+  .bn-item{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:62px;flex:1;
+    padding:6px 4px 10px;
+    cursor:pointer;
+    border:none;background:transparent;
+    color:#5F7FA8;
+    transition:color .15s;
+    gap:3px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .bn-item.active{color:#C9A84C;}
+  .bn-item .bn-icon{font-size:20px;line-height:1;}
+  .bn-item .bn-label{font-size:9px;font-weight:600;letter-spacing:0.3px;font-family:'Outfit',sans-serif;white-space:nowrap;line-height:1;}
+  .bn-grp-div{width:1px;background:#1C3358;margin:10px 0;flex-shrink:0;}
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
@@ -324,7 +356,34 @@ function App(){
       )
     ),
     // MAIN
-    h('div',{className:'main'},pages[page]||pages.dashboard)
+    h('div',{className:'main'},pages[page]||pages.dashboard),
+
+    // BOTTOM NAV (mobile only)
+    h('nav',{className:'bottom-nav'},
+      ...[
+        {id:'dashboard', icon:'📊', label:'Home'},
+        {id:'savings',   icon:'🏦', label:'Savings'},
+        {id:'paychecks', icon:'💵', label:'Paychecks'},
+        {id:'debt',      icon:'💳', label:'Debt'},
+        {id:'budget',    icon:'📋', label:'Budget'},
+        {id:'immigration',icon:'🛂',label:'Visa'},
+        {id:'baby',      icon:'👶', label:'Baby'},
+        {id:'vision2030',icon:'🏠', label:'2030'},
+        {id:'india',     icon:'🌏', label:'India'},
+        {id:'vehicles',  icon:'🚗', label:'Vehicles'},
+        {id:'career',    icon:'💼', label:'Career'},
+        {id:'profile',   icon:'👤', label:'Profile'},
+      ].map(it =>
+        h('button',{
+          key:it.id,
+          className:'bn-item'+(page===it.id?' active':''),
+          onClick:()=>setPage(it.id)
+        },
+          h('span',{className:'bn-icon'},it.icon),
+          h('span',{className:'bn-label'},it.label)
+        )
+      )
+    )
   );
 }
 
