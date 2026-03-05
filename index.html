@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Dashboard">
+<meta name="theme-color" content="#07111F">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinesh Kumar — Financial Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#07111F;--surf:#0D1B2E;--card:#112240;--card2:#142850;
+  --border:#1C3358;--border2:#243F6A;
+  --gold:#C9A84C;--gold2:#E8C97A;--gold-dim:rgba(201,168,76,0.12);
+  --text:#D8E8FF;--muted:#5F7FA8;--faint:#2A4570;
+  --green:#2DD4A0;--red:#F07070;--blue:#5BA8FF;
+  --orange:#F5924A;--purple:#9D7FEA;
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+.sb{position:fixed;left:0;top:0;bottom:0;width:228px;background:var(--surf);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
+.sb-top{padding:20px 18px 16px;border-bottom:1px solid var(--border);}
+.sb-name{font-family:'Playfair Display',serif;font-size:15px;color:var(--gold);font-weight:700;}
+.sb-sub{font-size:10.5px;color:var(--muted);margin-top:3px;}
+.sb-save{display:flex;align-items:center;gap:5px;margin-top:8px;font-size:10px;color:var(--green);}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.nav-grp{padding:14px 14px 4px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);}
+.nav-it{display:flex;align-items:center;gap:9px;padding:9px 14px;cursor:pointer;border-radius:7px;margin:1px 8px;font-size:13px;font-weight:500;color:var(--muted);transition:all .15s;border:1px solid transparent;user-select:none;}
+.nav-it:hover{background:var(--card);color:var(--text);}
+.nav-it.active{background:var(--gold-dim);color:var(--gold);border-color:rgba(201,168,76,0.2);}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0;}
+
+.main{margin-left:228px;min-height:100vh;padding:28px 32px;max-width:1180px;}
+.ph{margin-bottom:22px;}
+.ph h2{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--text);}
+.ph p{font-size:12.5px;color:var(--muted);margin-top:4px;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.ct{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.cv{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;line-height:1.1;}
+.cs{font-size:11.5px;color:var(--muted);margin-top:4px;}
+
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;}
+.g1{margin-bottom:18px;}
+
+.sec-ttl{font-size:11px;font-weight:700;letter-spacing:0.8px;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:10px;text-transform:uppercase;}
+.sec-ttl::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{text-align:left;font-size:9.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--border);}
+.tbl td{padding:10px 10px;font-size:13px;border-bottom:1px solid rgba(28,51,88,0.5);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(255,255,255,0.015);}
+.lbl{color:var(--muted);font-size:12px;font-weight:600;width:42%;}
+
+.inp{background:var(--bg);border:1px solid var(--border2);color:var(--text);padding:7px 11px;border-radius:8px;font-size:13px;font-family:'Outfit',sans-serif;width:100%;outline:none;transition:border .15s;}
+.inp:focus{border-color:var(--gold);}
+.inp-sm{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:5px 6px;border-radius:6px;font-size:12px;font-family:'Outfit',sans-serif;width:76px;text-align:center;outline:none;transition:border .15s;}
+.inp-sm:focus{border-color:var(--gold);}
+.inp-status{background:var(--bg);border:1px solid var(--border2);color:var(--text);padding:6px 10px;border-radius:7px;font-size:12.5px;font-family:'Outfit',sans-serif;width:100%;outline:none;transition:border .15s;resize:none;}
+.inp-status:focus{border-color:var(--gold);}
+select.inp-status{cursor:pointer;}
+
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;}
+.b-green{background:rgba(45,212,160,0.12);color:var(--green);}
+.b-red{background:rgba(240,112,112,0.12);color:var(--red);}
+.b-orange{background:rgba(245,146,74,0.12);color:var(--orange);}
+.b-gold{background:var(--gold-dim);color:var(--gold);}
+.b-blue{background:rgba(91,168,255,0.12);color:var(--blue);}
+
+.prog{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:8px;}
+.prog-fill{height:100%;border-radius:3px;transition:width .5s ease;}
+
+.alert{padding:11px 15px;border-radius:9px;font-size:12.5px;margin-bottom:14px;border-left:3px solid;line-height:1.5;}
+.a-red{background:rgba(240,112,112,0.07);border-color:var(--red);color:#FCA5A5;}
+.a-gold{background:rgba(201,168,76,0.07);border-color:var(--gold);color:var(--gold2);}
+.a-blue{background:rgba(91,168,255,0.07);border-color:var(--blue);color:#93C5FD;}
+.a-green{background:rgba(45,212,160,0.07);border-color:var(--green);color:#6EE7B7;}
+.a-purple{background:rgba(157,127,234,0.07);border-color:var(--purple);color:#C4B5FD;}
+
+.tracker-wrap{overflow-x:auto;}
+.tr-tbl{border-collapse:collapse;min-width:100%;}
+.tr-tbl th{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:8px 5px;text-align:center;border-bottom:1px solid var(--border);white-space:nowrap;}
+.tr-tbl th:first-child{text-align:left;min-width:160px;padding-left:12px;}
+.tr-tbl td{padding:7px 5px;border-bottom:1px solid rgba(28,51,88,0.4);text-align:center;}
+.tr-tbl td:first-child{text-align:left;padding-left:12px;}
+.tr-tbl .tot-cell{font-weight:700;color:var(--gold);font-size:13px;min-width:72px;}
+.tr-tbl .bal-cell{font-weight:700;color:var(--green);font-size:13px;min-width:90px;}
+
+.nw-banner{background:linear-gradient(135deg,#0D1B2E,#142850);border:1px solid var(--border2);border-radius:14px;padding:22px 26px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.nw-val{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;line-height:1;}
+
+.edit-val{cursor:pointer;border-bottom:1px dashed var(--faint);transition:border-color .15s;display:inline-block;}
+.edit-val:hover{border-color:var(--gold);}
+
+.tl-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);}
+.tl-item:last-child{border-bottom:none;}
+.tl-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;margin-top:2px;}
+.tl-yr{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:3px;text-transform:uppercase;}
+.tl-title{font-weight:600;font-size:13.5px;margin-bottom:3px;}
+.tl-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+
+/* status field row */
+.sf-row{display:flex;flex-direction:column;gap:4px;margin-bottom:14px;}
+.sf-label{font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--muted);}
+.sf-hint{font-size:10px;color:var(--faint);margin-top:2px;}
+
+.flex{display:flex;}.aic{align-items:center;}.jb{justify-content:space-between;}.wrap{flex-wrap:wrap;}
+.gap2{gap:8px;}.gap3{gap:12px;}
+.mt1{margin-top:4px;}.mt2{margin-top:8px;}.mt3{margin-top:12px;}.mt4{margin-top:18px;}.mt5{margin-top:24px;}
+.mb2{margin-bottom:8px;}.mb3{margin-bottom:14px;}.mb4{margin-bottom:20px;}
+.c-green{color:var(--green);}.c-red{color:var(--red);}.c-gold{color:var(--gold);}
+.c-muted{color:var(--muted);}.c-blue{color:var(--blue);}.c-orange{color:var(--orange);}
+.bold{font-weight:700;}.semi{font-weight:600;}
+
+@media(max-width:860px){
+  .sb{width:54px;}.sb-top>*:not(.sb-name){display:none;}.sb-name{font-size:11px;}.nav-grp{display:none;}
+  .nav-it span{display:none;}.nav-it{justify-content:center;padding:11px;}.main{margin-left:54px;padding:16px;}
+  .g4{grid-template-columns:repeat(2,1fr);}.g3{grid-template-columns:1fr 1fr;}.g2{grid-template-columns:1fr;}
+  .nw-banner{flex-direction:column;}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+// ── CONSTANTS ──
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_KEYS = MONTHS.map(m=>m.toLowerCase());
+
+// Default base balances (starting point - as of Feb 2026 setup)
+const DEF_BASE = {
+  hsa: 2312.33,
+  baby: 1996.40,   // portion of Citi for baby fund
+  india: 1996.39,  // portion of Citi for india fund
+  apple: 655.46,
+  discover: 6488, chase: 0, appleCc: 0, citiCc: 0,
+  audi: 2204.50, hyundai: 43500
+};
+
+// Default tracker: each account has 12 months
+const mkMonthObj = () => { let o={}; MONTH_KEYS.forEach(m=>o[m]=''); return o; };
+const DEF_TRACKER = { hsa: mkMonthObj(), baby: mkMonthObj(), india: mkMonthObj(), apple: mkMonthObj() };
+
+// Default immigration status fields
+const DEF_IMMIG = {
+  pwdStatus: 'Awaiting filing confirmation from attorneys',
+  pwdDate: '',
+  permStatus: 'Not yet filed',
+  permDate: '',
+  i140Status: 'Not yet filed',
+  i140Date: '',
+  priorityDate: '',
+  h1bRenewal: 'Not started',
+  h4EadStatus: 'Waiting for I-140 approval',
+  attorneyNotes: '',
+  lastUpdated: ''
+};
+
+// ── STORAGE ──
+const load = (k, def) => { try { const v=localStorage.getItem(k); return v?JSON.parse(v):def; } catch(e){ return def; } };
+const save = (k,v) => { try { localStorage.setItem(k,JSON.stringify(v)); } catch(e){} };
+
+// ── HELPERS ──
+const fmt = n => '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = (v,t) => t>0?Math.min(100,Math.round((v/t)*100)):0;
+const trackerSum = (tracker, key) => MONTH_KEYS.reduce((s,m)=>s+(parseFloat(tracker[key]?.[m])||0),0);
+
+// ── REACT SETUP ──
+const {useState, useEffect, useCallback, useRef, createElement:h} = React;
+
+// ── INLINE NUMBER EDITOR ──
+function EditField({value, onChange, color='var(--gold)', size=22}){
+  const [editing, setEditing] = useState(false);
+  const [local, setLocal] = useState('');
+  const ref = useRef();
+  useEffect(()=>{ if(editing && ref.current) ref.current.select(); },[editing]);
+  const commit = () => {
+    const n = parseFloat(local.replace(/[$,]/g,''));
+    if(!isNaN(n) && n>=0) onChange(n);
+    setEditing(false);
+  };
+  if(editing) return h('input',{ref,className:'inp',style:{width:140,display:'inline-block'},
+    value:local, onChange:e=>setLocal(e.target.value),
+    onBlur:commit, onKeyDown:e=>{ if(e.key==='Enter')commit(); if(e.key==='Escape')setEditing(false); }});
+  return h('span',{
+    className:'edit-val bold', title:'Click to edit',
+    style:{color,fontSize:size,cursor:'pointer'},
+    onClick:()=>{ setLocal(String(value)); setEditing(true); }
+  }, fmt(value));
+}
+
+// ── STATUS FIELD (immigration) ──
+function StatusField({label, value, onChange, type='text', options, hint}){
+  return h('div',{className:'sf-row'},
+    h('div',{className:'sf-label'},label),
+    type==='select'
+      ? h('select',{className:'inp-status',value,onChange:e=>onChange(e.target.value)},
+          options.map(o=>h('option',{key:o,value:o},o)))
+      : type==='textarea'
+        ? h('textarea',{className:'inp-status',rows:3,value,placeholder:'Type notes here...',onChange:e=>onChange(e.target.value)})
+        : h('input',{className:'inp-status',type:'text',value,placeholder:type==='date'?'e.g. March 2026':'—',onChange:e=>onChange(e.target.value)}),
+    hint && h('div',{className:'sf-hint'},hint)
+  );
+}
+
+// ── ROOT APP ──
+function App(){
+  const [page, setPage] = useState('dashboard');
+  const [base, setBase] = useState(()=>load('vmk-base', DEF_BASE));
+  const [tracker, setTracker] = useState(()=>load('vmk-tracker2', DEF_TRACKER));
+  const [immig, setImmig] = useState(()=>load('vmk-immig', DEF_IMMIG));
+  const [checks, setChecks] = useState(()=>load('vmk-checks', []));
+  const [saved, setSaved] = useState(false);
+  const timer = useRef();
+
+  const flash = () => { setSaved(true); clearTimeout(timer.current); timer.current=setTimeout(()=>setSaved(false),2000); };
+
+  const updateBase = (k,v) => { const nb={...base,[k]:v}; setBase(nb); save('vmk-base',nb); flash(); };
+  const updateTracker = (acct,month,val) => {
+    const nt={...tracker,[acct]:{...tracker[acct],[month]:val}};
+    setTracker(nt); save('vmk-tracker2',nt); flash();
+  };
+  const addCheck = (entry) => {
+    const nc = [...checks, {...entry, id: Date.now()}];
+    setChecks(nc); save('vmk-checks', nc); flash();
+  };
+  const updateCheck = (id, field, val) => {
+    const nc = checks.map(c => c.id===id ? {...c, [field]:val} : c);
+    setChecks(nc); save('vmk-checks', nc); flash();
+  };
+  const deleteCheck = (id) => {
+    if(!confirm('Delete this paycheck entry?')) return;
+    const nc = checks.filter(c => c.id!==id);
+    setChecks(nc); save('vmk-checks', nc); flash();
+  };
+
+  const updateImmig = (k,v) => {
+    const ni={...immig,[k]:v,lastUpdated:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+    setImmig(ni); save('vmk-immig',ni); flash();
+  };
+
+  // ── COMPUTED BALANCES (base + tracker totals) ──
+  const computed = {
+    hsa:    base.hsa    + trackerSum(tracker,'hsa'),
+    baby:   base.baby   + trackerSum(tracker,'baby'),
+    india:  base.india  + trackerSum(tracker,'india'),
+    apple:  base.apple  + trackerSum(tracker,'apple'),
+    citi:   base.baby   + trackerSum(tracker,'baby') + base.india + trackerSum(tracker,'india'),
+    discover: base.discover, chase: base.chase,
+    appleCc: base.appleCc, citiCc: base.citiCc,
+    audi: base.audi, hyundai: base.hyundai
+  };
+
+  const totalSavings = computed.hsa + computed.baby + computed.india + computed.apple;
+  const totalDebt = computed.discover + computed.chase + computed.appleCc + computed.citiCc + computed.audi + computed.hyundai;
+  const netWorth = totalSavings - totalDebt;
+  const discoverDays = Math.ceil((new Date('2026-07-05')-new Date())/86400000);
+
+  const nav = [
+    {id:'dashboard',icon:'📊',label:'Dashboard'},
+    {grp:'Personal'},
+    {id:'profile',icon:'👤',label:'Profile'},
+    {id:'immigration',icon:'🛂',label:'Immigration'},
+    {id:'career',icon:'💼',label:'Career & Income'},
+    {grp:'Finance'},
+    {id:'budget',icon:'📋',label:'Budget'},
+    {id:'savings',icon:'🏦',label:'Savings'},
+    {id:'debt',icon:'💳',label:'Debt & Loans'},
+    {id:'paychecks',icon:'💵',label:'Paycheck Log'},
+    {grp:'Goals'},
+    {id:'baby',icon:'👶',label:'Baby Planning'},
+    {id:'india',icon:'🌏',label:'India Investment'},
+    {id:'vision2030',icon:'🏠',label:'Vision 2030'},
+    {id:'vehicles',icon:'🚗',label:'Vehicles'},
+  ];
+
+  const pages = {
+    dashboard: h(Dashboard,{base,computed,updateBase,tracker,updateTracker,totalSavings,totalDebt,netWorth,discoverDays,setPage}),
+    profile: h(Profile),
+    immigration: h(Immigration,{immig,updateImmig}),
+    career: h(Career),
+    budget: h(Budget),
+    savings: h(Savings,{base,computed,updateBase,tracker,updateTracker,trackerSum}),
+    debt: h(Debt,{computed,updateBase,discoverDays}),
+    baby: h(Baby,{computed}),
+    india: h(India),
+    vision2030: h(Vision2030),
+    vehicles: h(Vehicles,{computed,updateBase}),
+    paychecks: h(PaycheckLog,{checks,addCheck,updateCheck,deleteCheck}),
+  };
+
+  return h('div',null,
+    // SIDEBAR
+    h('div',{className:'sb'},
+      h('div',{className:'sb-top'},
+        h('div',{className:'sb-name'},'Vinesh Kumar M.'),
+        h('div',{className:'sb-sub'},'Financial Dashboard 2026'),
+        h('div',{className:'sb-save'},h('span',{className:'dot'}),saved?'Saved!':'Auto-saving')
+      ),
+      h('nav',{style:{padding:'8px 0 20px'}},
+        nav.map((it,i)=>it.grp
+          ? h('div',{key:i,className:'nav-grp'},it.grp)
+          : h('div',{key:it.id,className:'nav-it'+(page===it.id?' active':''),onClick:()=>setPage(it.id)},
+              h('span',{className:'nav-icon'},it.icon),h('span',null,it.label))
+        )
+      )
+    ),
+    // MAIN
+    h('div',{className:'main'},pages[page]||pages.dashboard)
+  );
+}
+
+// ══════════════ DASHBOARD ══════════════
+function Dashboard({base,computed,updateBase,tracker,updateTracker,totalSavings,totalDebt,netWorth,discoverDays,setPage}){
+  const hsaGoal=7029, babyGoal=12000;
+  return h('div',null,
+    h('div',{className:'ph'},h('h2',null,'Good day, Vinesh 👋'),h('p',null,'Live dashboard — balances auto-update as you fill in the monthly tracker')),
+
+    // NET WORTH BANNER
+    h('div',{className:'nw-banner'},
+      h('div',null,
+        h('div',{style:{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'var(--muted)',marginBottom:6}},'Estimated Net Worth (Liquid)'),
+        h('div',{className:'nw-val',style:{color:netWorth>=0?'var(--green)':'var(--red)'}},
+          (netWorth>=0?'+':'')+fmt(netWorth)),
+        h('div',{style:{fontSize:11.5,color:'var(--muted)',marginTop:5}},
+          'Savings '+fmt(totalSavings)+' — Debt '+fmt(totalDebt))
+      ),
+      h('div',{style:{textAlign:'right'}},
+        h('div',{style:{fontSize:11,color:'var(--muted)',marginBottom:8,letterSpacing:1,textTransform:'uppercase',fontWeight:700}},'Dec 2026 Goals'),
+        h('div',{style:{fontSize:13,marginBottom:4}},'HSA ',h('span',{className:'c-blue bold'},pct(computed.hsa,hsaGoal)+'%'),' of $7,029'),
+        h('div',{className:'prog',style:{width:200}},h('div',{className:'prog-fill',style:{width:pct(computed.hsa,hsaGoal)+'%',background:'var(--blue)'}})),
+        h('div',{style:{fontSize:13,marginTop:8,marginBottom:4}},'Baby Fund ',h('span',{className:'c-green bold'},pct(computed.baby,babyGoal)+'%'),' of $12,000'),
+        h('div',{className:'prog',style:{width:200}},h('div',{className:'prog-fill',style:{width:pct(computed.baby,babyGoal)+'%',background:'var(--green)'}})),
+      )
+    ),
+
+    // SAVINGS
+    h('div',{className:'sec-ttl'},'💰 Savings ',h('span',{className:'badge b-green'},fmt(totalSavings)+' total')),
+    h('div',{className:'g4'},
+      ...[
+        {k:'hsa',  label:'HSA Account',  color:'var(--blue)',  sub:'Base '+fmt(base.hsa)+' + tracker '+fmt(trackerSum(tracker,'hsa')), goal:hsaGoal},
+        {k:'baby', label:'Baby Fund',    color:'var(--green)', sub:'Base '+fmt(base.baby)+' + tracker '+fmt(trackerSum(tracker,'baby')), goal:babyGoal},
+        {k:'india',label:'India Fund',   color:'var(--orange)',sub:'Base '+fmt(base.india)+' + tracker '+fmt(trackerSum(tracker,'india')), goal:null},
+        {k:'apple',label:'Apple Savings',color:'var(--purple)',sub:'Base '+fmt(base.apple)+' + tracker '+fmt(trackerSum(tracker,'apple')), goal:null},
+      ].map(({k,label,color,sub,goal})=>
+        h('div',{key:k,className:'card',style:{borderTop:'2px solid '+color}},
+          h('div',{className:'ct'},label),
+          h('div',{className:'cv',style:{color,fontSize:20}},fmt(computed[k])),
+          h('div',{style:{fontSize:11,color:'var(--muted)',marginTop:2}},
+            'Base: '+fmt(base[k])+' + Tracked: '+fmt(trackerSum(tracker,k))),
+          h('div',{className:'cs mt1'},sub),
+          goal && h('div',null,
+            h('div',{className:'prog mt2'},h('div',{className:'prog-fill',style:{width:pct(computed[k],goal)+'%',background:color}})),
+            h('div',{style:{fontSize:10,color:'var(--muted)',marginTop:3}},pct(computed[k],goal)+'% of goal')
+          ),
+          h('div',{style:{marginTop:8,paddingTop:6,borderTop:'1px solid var(--border)'}},
+            h('div',{style:{fontSize:10,color:'var(--faint)',marginBottom:3}},'Edit starting base:'),
+            h(EditField,{value:base[k],onChange:v=>updateBase(k,v),color:'var(--muted)',size:13})
+          )
+        )
+      )
+    ),
+
+    h('div',{className:'alert a-blue',style:{fontSize:12}},'ℹ️  Balances shown = your base amount + everything you\'ve logged in the Savings tracker. Update the tracker monthly — this dashboard updates automatically.'),
+
+    // DEBT
+    h('div',{className:'sec-ttl'},'💳 Debts & Loans ',h('span',{className:'badge b-red'},fmt(totalDebt)+' total')),
+    h('div',{className:'g4'},
+      ...[
+        {k:'discover',label:'Discover Card', color:'var(--red)',   sub:base.discover>0?`⚠️ Promo ends in ${discoverDays}d`:'✅ Cleared!'},
+        {k:'audi',    label:'Audi A4 Loan',  color:'var(--orange)',sub:base.audi>0?'~'+Math.ceil(base.audi/246.75)+' payments left':'✅ Paid off!'},
+        {k:'hyundai', label:'Hyundai Tucson',color:'var(--muted)', sub:'0% APR — ends Feb 2031'},
+        {k:'chase',   label:'Chase CC',      color:'var(--green)', sub:base.chase===0?'✅ Clear':'Pay off ASAP'},
+      ].map(({k,label,color,sub})=>
+        h('div',{key:k,className:'card',style:{borderLeft:'3px solid '+color}},
+          h('div',{className:'ct'},label),
+          h(EditField,{value:base[k],onChange:v=>updateBase(k,v),color:base[k]>0&&k!=='hyundai'?color:'var(--green)',size:18}),
+          h('div',{className:'cs mt1'},sub)
+        )
+      )
+    ),
+
+    // ALERTS
+    h('div',{className:'sec-ttl mt3'},'⚡ Action Items'),
+    base.discover>0&&discoverDays>0&&h('div',{className:'alert a-red'},'🚨 ',h('strong',null,'Discover promo expires in '+discoverDays+' days (Jul 5, 2026).'),' Balance: '+fmt(base.discover)+'. Jumps to 20%+ APR after. Clear in ~'+Math.ceil(base.discover/1370)+' months at $1,370/mo.'),
+    base.discover<=0&&h('div',{className:'alert a-green'},'✅ Discover cleared! Redirect that money to Vision 2030 home fund.'),
+    h('div',{className:'alert a-gold'},'📌 Open enrollment Oct–Nov 2026: Switch HDHP 5000 → PPO 1000 for 2027 baby delivery coverage.'),
+    h('div',{className:'alert a-blue'},'🏠 Vision 2030: Redirect Audi payment ($246.75/mo) to Home Down Payment Fund once Audi is paid off.'),
+
+    // QUICK STATS
+    h('div',{className:'sec-ttl mt2'},'📈 Quick Stats'),
+    h('div',{className:'g4'},
+      ...[
+        ['Monthly HSA Total','$428.76','Your $300 + Employer $128.76'],
+        ['Net Take-Home / Check','$3,317.36','After all deductions'],
+        ['Monthly Take-Home','$6,634.72','2 × $3,317.36'],
+        ['FY2026 Annual Gross','$123,600','3% hike from $120,000'],
+      ].map(([t,v,s])=>h('div',{key:t,className:'card-sm'},h('div',{className:'ct'},t),h('div',{className:'cv',style:{fontSize:18,color:'var(--gold)'}},v),h('div',{className:'cs'},s)))
+    )
+  );
+}
+
+// ══════════════ SAVINGS ══════════════
+function Savings({base,computed,updateBase,tracker,updateTracker,trackerSum}){
+  const hsaGoal=7029, babyGoal=12000;
+  return h('div',null,
+    h('div',{className:'ph'},h('h2',null,'🏦 Savings Goals'),h('p',null,'Log monthly amounts below → balances on Dashboard & Baby Planning update automatically')),
+
+    h('div',{className:'alert a-green'},'✅  How it works: Enter what you actually deposited each month in the tracker. The "Current Balance" cards (and the Dashboard) automatically reflect base + tracker totals. You never need to manually update the summary.'),
+
+    // BALANCE CARDS (show computed = base + tracker)
+    h('div',{className:'sec-ttl'},'Current Balances (auto-calculated from base + tracker)'),
+    h('div',{className:'g4'},
+      ...[
+        {k:'hsa',  label:'HSA (Total)',  color:'var(--blue)',  goal:hsaGoal, goalLabel:'Dec 2026 target: $7,029', monthly:'$428.76/mo (your $300 + employer $128.76)'},
+        {k:'baby', label:'Baby Fund',   color:'var(--green)', goal:babyGoal, goalLabel:'Target: $12,000', monthly:'$700/mo → Citi Savings'},
+        {k:'india',label:'India Fund',  color:'var(--orange)',goal:null,     goalLabel:null, monthly:'$1,000/mo → Citi Savings'},
+        {k:'apple',label:'Apple Savings',color:'var(--purple)',goal:null,    goalLabel:null, monthly:'Overflow/backup'},
+      ].map(({k,label,color,goal,goalLabel,monthly})=>
+        h('div',{key:k,className:'card',style:{borderTop:'2px solid '+color}},
+          h('div',{className:'ct'},label),
+          h('div',{className:'cv',style:{color,fontSize:20}},fmt(computed[k])),
+          h('div',{style:{fontSize:11,color:'var(--muted)',marginTop:2}},
+            'Base: ',h('span',{style:{color:'var(--muted)'}},fmt(base[k])),
+            ' + Tracked: ',h('span',{style:{color}},fmt(trackerSum(tracker,k)))),
+          h('div',{className:'cs mt1'},monthly),
+          goal && h('div',null,
+            h('div',{className:'prog mt2'},h('div',{className:'prog-fill',style:{width:pct(computed[k],goal)+'%',background:color}})),
+            h('div',{style:{fontSize:10,color:'var(--muted)',marginTop:3}},pct(computed[k],goal)+'% · '+goalLabel)
+          ),
+          // Edit base only
+          h('div',{style:{marginTop:10,paddingTop:8,borderTop:'1px solid var(--border)'}},
+            h('div',{style:{fontSize:10,color:'var(--faint)',marginBottom:4}},'Edit starting base:'),
+            h(EditField,{value:base[k],onChange:v=>updateBase(k,v),color:'var(--muted)',size:14})
+          )
+        )
+      )
+    ),
+
+    // MONTHLY TRACKER
+    h('div',{className:'sec-ttl'},'2026 Monthly Tracker — Enter Actual Deposits'),
+    h('div',{className:'card'},
+      h('div',{className:'tracker-wrap'},
+        h('table',{className:'tr-tbl'},
+          h('thead',null,h('tr',null,
+            h('th',null,'Account'),
+            ...MONTHS.map(m=>h('th',{key:m},m)),
+            h('th',{style:{color:'var(--gold)',minWidth:72}},'TOTAL'),
+            h('th',{style:{color:'var(--green)',minWidth:90}},'BALANCE')
+          )),
+          h('tbody',null,
+            ...[
+              {k:'hsa',  label:'HSA',          sub:'Your contributions',  color:'var(--blue)',   base:base.hsa},
+              {k:'baby', label:'Baby Fund',     sub:'Citi Savings',        color:'var(--green)',  base:base.baby},
+              {k:'india',label:'India Fund',    sub:'Citi Savings',        color:'var(--orange)', base:base.india},
+              {k:'apple',label:'Apple Savings', sub:'Overflow amounts',    color:'var(--purple)', base:base.apple},
+            ].map(({k,label,sub,color,base:b})=>
+              h('tr',{key:k},
+                h('td',null,
+                  h('div',{style:{fontSize:12.5,fontWeight:600,color}},label),
+                  h('div',{style:{fontSize:10,color:'var(--muted)'}},sub)
+                ),
+                ...MONTH_KEYS.map(m=>
+                  h('td',{key:m},
+                    h('input',{className:'inp-sm',type:'number',min:'0',
+                      value:tracker[k]?.[m]||'',placeholder:'—',
+                      onChange:e=>updateTracker(k,m,e.target.value)})
+                  )
+                ),
+                h('td',{className:'tot-cell'},fmt(trackerSum(tracker,k))),
+                h('td',{className:'bal-cell'},fmt(b+trackerSum(tracker,k)))
+              )
+            )
+          )
+        )
+      ),
+      h('div',{style:{marginTop:10,fontSize:11,color:'var(--muted)'}},
+        '💡 Enter what you actually deposited each month. TOTAL = sum of monthly entries. BALANCE = your starting base + TOTAL. Both Dashboard and Baby Planning update instantly.')
+    )
+  );
+}
+
+// ══════════════ IMMIGRATION ══════════════
+function Immigration({immig,updateImmig}){
+  const stages = ['Not yet filed','In preparation','Filed — pending','Approved','Denied'];
+  const h1bStages = ['Not started','In preparation','Filed — pending','Approved'];
+  const eadStages = ['Waiting for I-140','Ready to file','Filed — pending','Approved'];
+
+  return h('div',null,
+    h('div',{className:'ph'},h('h2',null,'🛂 Immigration & Visa'),h('p',null,'Update your status as milestones happen — all fields are editable')),
+
+    h('div',{className:'alert a-red'},'🚨 ',h('strong',null,'H1B expires September 2027.'),' If I-140 is not approved before then, your attorney must file an H1B extension immediately. Stay in close contact.'),
+    h('div',{className:'alert a-blue'},'📌 Once I-140 is approved, your priority date is locked — even with India\'s long EB backlog, the date protects your queue position permanently.'),
+
+    immig.lastUpdated && h('div',{style:{fontSize:11,color:'var(--muted)',marginBottom:14}},'Last updated: '+immig.lastUpdated),
+
+    h('div',{className:'g2'},
+      // COLUMN 1
+      h('div',null,
+        h('div',{className:'card mb3'},
+          h('div',{className:'sec-ttl'},'H1B Visa'),
+          h('table',{className:'tbl mb3'},
+            h('tr',null,h('td',{className:'lbl'},'Visa Type'),h('td',null,'H1B — 2nd 3-year term')),
+            h('tr',null,h('td',{className:'lbl'},'Valid Until'),h('td',{className:'bold',style:{color:'var(--red)'}},'September 2027')),
+            h('tr',null,h('td',{className:'lbl'},'Employer'),h('td',null,'Idaho Asphalt Supply Inc')),
+          ),
+          h(StatusField,{label:'H1B Renewal Status',value:immig.h1bRenewal,onChange:v=>updateImmig('h1bRenewal',v),type:'select',options:h1bStages,hint:'Update when your attorney starts the renewal process'}),
+        ),
+
+        h('div',{className:'card mb3'},
+          h('div',{className:'sec-ttl'},'PWD — Prevailing Wage Determination'),
+          h(StatusField,{label:'PWD Status',value:immig.pwdStatus,onChange:v=>updateImmig('pwdStatus',v),type:'select',options:stages}),
+          h(StatusField,{label:'PWD Filing / Approval Date',value:immig.pwdDate,onChange:v=>updateImmig('pwdDate',v),hint:'e.g. "Filed March 2026" or "Approved April 2026"'}),
+        ),
+
+        h('div',{className:'card'},
+          h('div',{className:'sec-ttl'},'PERM / Labor Certification'),
+          h(StatusField,{label:'PERM Status',value:immig.permStatus,onChange:v=>updateImmig('permStatus',v),type:'select',options:stages}),
+          h(StatusField,{label:'PERM Filing / Approval Date',value:immig.permDate,onChange:v=>updateImmig('permDate',v),hint:'DOL processing currently 6–18 months'}),
+        )
+      ),
+
+      // COLUMN 2
+      h('div',null,
+        h('div',{className:'card mb3'},
+          h('div',{className:'sec-ttl'},'I-140 Immigrant Petition'),
+          h(StatusField,{label:'I-140 Status',value:immig.i140Status,onChange:v=>updateImmig('i140Status',v),type:'select',options:stages}),
+          h(StatusField,{label:'I-140 Filing / Approval Date',value:immig.i140Date,onChange:v=>updateImmig('i140Date',v),hint:'Standard ~6 months. Premium processing ~15 days (~$2,805)'}),
+          h(StatusField,{label:'Priority Date (once I-140 approved)',value:immig.priorityDate,onChange:v=>updateImmig('priorityDate',v),hint:'This is the most important date — locks your EB queue position'}),
+        ),
+
+        h('div',{className:'card mb3'},
+          h('div',{className:'sec-ttl'},'Spouse — H4 EAD'),
+          h('table',{className:'tbl mb3'},
+            h('tr',null,h('td',{className:'lbl'},'Spouse Visa'),h('td',null,'H4 (dependent)')),
+          ),
+          h(StatusField,{label:'H4 EAD Status',value:immig.h4EadStatus,onChange:v=>updateImmig('h4EadStatus',v),type:'select',options:eadStages,hint:'Eligible to file once I-140 is approved'}),
+        ),
+
+        h('div',{className:'card'},
+          h('div',{className:'sec-ttl'},'Attorney Notes'),
+          h(StatusField,{label:'Latest attorney update / notes',value:immig.attorneyNotes,onChange:v=>updateImmig('attorneyNotes',v),type:'textarea',hint:'Free text — paste attorney emails, key dates, next steps, etc.'}),
+        )
+      )
+    ),
+
+    // GREEN CARD TIMELINE
+    h('div',{className:'card'},
+      h('div',{className:'sec-ttl'},'Green Card Process Timeline'),
+      h('div',null,
+        ...[
+          {yr:'Step 1',icon:'📋',title:'PWD — Prevailing Wage Determination',desc:'Filed with DOL. Sets the minimum wage you must be paid. Typically takes 3–6 months.',color:'rgba(91,168,255,0.15)',dot:'var(--blue)',status:immig.pwdStatus},
+          {yr:'Step 2',icon:'📁',title:'PERM / Labor Certification',desc:'Employer proves no qualified US workers available. Filed with DOL after PWD. Takes 6–18 months.',color:'rgba(245,146,74,0.15)',dot:'var(--orange)',status:immig.permStatus},
+          {yr:'Step 3',icon:'✅',title:'I-140 Filing',desc:'Immigrant petition filed with USCIS after PERM. Standard ~6 months, premium ~15 days.',color:'rgba(45,212,160,0.15)',dot:'var(--green)',status:immig.i140Status},
+          {yr:'Step 4',icon:'📅',title:'Priority Date & India Backlog Wait',desc:'India EB2/EB3 backlog is very long (10–20+ years). But priority date is locked at I-140 approval.',color:'rgba(201,168,76,0.15)',dot:'var(--gold)',status:immig.priorityDate||'Waiting'},
+          {yr:'Step 5',icon:'🏆',title:'Green Card Approved',desc:'Final step. After this, spouse can work freely, you can travel without H1B restrictions.',color:'rgba(157,127,234,0.15)',dot:'var(--purple)',status:''},
+        ].map(({yr,icon,title,desc,color,dot,status})=>
+          h('div',{key:yr,className:'tl-item'},
+            h('div',{className:'tl-dot',style:{background:color}},icon),
+            h('div',{style:{flex:1}},
+              h('div',{className:'tl-yr'},yr),
+              h('div',{className:'tl-title'},title),
+              h('div',{className:'tl-desc'},desc),
+              status&&status!=='Not yet filed'&&status!=='Waiting'&&h('div',{style:{marginTop:5}},h('span',{className:'badge b-gold'},status))
+            )
+          )
+        )
+      )
+    )
+  );
+}
+
+// ══════════════ PROFILE ══════════════
+function Profile(){
+  return h('div',null,
+    h('div',{className:'ph'},h('h2',null,'👤 Personal Profile'),h('p',null,'Identity, education & family')),
+    h('div',{className:'g2'},
+      h('div',{className:'card'},
+        h('div',{className:'sec-ttl'},'Personal Details'),
+        h('table',{className:'tbl'},
+          ...[['Full Name','Vinesh Kumar Mandivarapu'],['Date of Birth','August 26, 1992'],['Place of Birth','India'],['Address','South Jordan, UT 84095'],['Nationality','Indian']].map(([l,v])=>h('tr',{key:l},h('td',{className:'lbl'},l),h('td',null,v)))
+        )
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'sec-ttl'},'Education'),
+        h('table',{className:'tbl'},
+          ...[['B.Tech','Mechanical Engineering — India'],['US Degree','Computer Information Systems'],['University','Bellevue University, Nebraska'],['GPA','3.67 / 4.0']].map(([l,v])=>h('tr',{key:l},h('td',{className:'lbl'},l),h('td',null,v)))
+        )
+      )
+    ),
+    h('div',{className:'card'},
+      h('div',{className:'sec-ttl'},'Spouse & Family'),
+      h('table',{className:'tbl'},
+        ...[['Spouse Name','Sri Surya Lakshmi Vaddiparthi'],['Spouse DOB','August 27, 1996'],['Marriage Date','February 28, 2024'],['Spouse Visa','H4 — dependent of H1B'],['H4 EAD Plans','Apply once I-140 is approved']].map(([l,v])=>h('tr',{key:l},h('td',{className:'lbl'},l),h('td',null,v)))
+      )
+    )
+  );
+}
+
+// ══════════════ CAREER ══════════════
+function Career(){
+  return h('div',null,
+    h('div',{className:'ph'},h('h2',null,'💼 Career & Income'),h('p',null,'Employment history & compensation')),
+    h('div',{className:'g2'},
+      h('div',{className:'card'},
+        h('div',{className:'sec-ttl'},'Current Position'),
+        h('table',{className:'tbl'},
+          ...[['Employer','Idaho Asphalt Supply Inc'],['Title','SAP S/4 Application Manager'],['Start Date','October 14, 2024'],['FY2025 Gross','$120,000'],['FY2026 Gross','$123,600 (3% hike)'],['Pay Schedule','Semi-Monthly: 5th & 20th'],['Gross / Paycheck','$5,150.00']].map(([l,v])=>h('tr',{key:l},h('td',{className:'lbl'},l),h('td',{style:{fontWeight:l.includes('Gross')||l.includes('Gross')?700:400,color:l.includes('Gross')?'var(--green)':'var(--text)'}},v)))
+        )
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'sec-ttl'},'Paycheck Breakdown'),
+        h('table',{className:'tbl'},
+          h('tr',null,h('td',{className:'lbl'},'Gross Pay'),h('td',{className:'bold c-green'},'$5,150.00')),
+          h('tr',null,h('td',{className:'lbl'},'Medical & Dental'),h('td',{className:'c-muted'},'Deducted pre-tax')),
+          h('tr',null,h('td',{className:'lbl'},'Your HSA Deduction'),h('td',{className:'c-red'},'−$150.00')),
+          h('tr',null,h('td',{className:'lbl'},'Employer HSA Deposit'),h('td',{className:'c-green'},'+ $64.38 (goes direct to HSA, doesn\'t cut take-home)')),
+          h('tr',null,h('td',{className:'lbl'},'Total HSA / Paycheck'),h('td',{className:'bold c-blue'},'$214.38 ($428.76/mo)')),
+          h('tr',null,h('td',{className:'lbl'},'401(k) @ 6%'),h('td',{className:'c-red'},'−$309.00')),
+          h('tr',null,h('td',{className:'lbl'},'NET TAKE-HOME'),h('td',{className:'bold',style:{color:'var(--gold)',fontSize:17}},'$3,317.36'))
+        )
+      )
+    ),
+    h('div',{className:'card'},
+      h('div',{className:'sec-ttl'},'Employment History'),
+      h('table',{className:'tbl'},
+        h('thead',null,h('tr',null,h('th',null,'Period'),h('th',null,'Title'),h('th',null,'Company'))),
+        h('tbody',null,
+          ...[['Jun 2017 – Apr 2021','SAP Consultant','Fluxtek Solutions Inc'],['May 2021 – Oct 2024','SAP Consultant','Koya Consulting Inc'],['Oct 2024 – Present','SAP S/4 Application Manager','Idaho Asphalt Supply Inc']].map(([d,t,c])=>h('tr',{key:d},h('td',{className:'c-muted',style:{fontSize:12}},d),h('td',null,t),h('td',{className:'c-gold'},c)))
+        )
+      )
+    )
+  );
+}
+
+// ══════════════ BUDGET ══════════════
+function Budget(){
+  return h('div',null,
+    h('div',{className:'ph'},h('h2',null,'📋 Budget & Cash Flow'),h('p',null,'Monthly paycheck allocation')),
+    h('div',{className:'g2'},
+      h('div',{className:'card'},
+        h('div',{className:'sec-ttl'},'Paycheck 1 — 5th of Month'),
+        h('table',{className:'tbl'},
+          h('thead',null,h('tr',null,h('th',null,'Category'),h('th',null,'Amount'),h('th',null,'Goes To'))),
+          h('tbody',null,...[
+            ['Take-Home Net','$3,317.36','—','var(--green)'],
+            ['Audi A4 Loan','−$246.75','HMF (due 13th)','var(--red)'],
+            ['Baby Fund','−$700.00','Citi Savings','var(--red)'],
+            ['India Fund','−$1,000.00','Citi Savings','var(--red)'],
+            ['Remaining','$1,370.61','Groceries + CC min + Apple Savings','var(--gold)'],
+          ].map(([c,a,d,col])=>h('tr',{key:c},h('td',null,c),h('td',{className:'bold',style:{color:col}},a),h('td',{className:'c-muted',style:{fontSize:12}},d))))
+        )
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'sec-ttl'},'Paycheck 2 — 20th of Month'),
+        h('table',{className:'tbl'},
+          h('thead',null,h('tr',null,h('th',null,'Category'),h('th',null,'Amount'),h('th',null,'Goes To'))),
+          h('tbody',null,...[
+            ['Take-Home Net','$3,317.36','—','var(--green)'],
+            ['Apartment Rent','−$1,478.00','Landlord (due 1st next month)','var(--red)'],
+            ['Hyundai Tucson','−$725.00','HMF (due 30th)','var(--red)'],
+            ['Gas Bill','−Variable','Gas provider','var(--orange)'],
+            ['Power Bill','−Variable','Power provider','var(--orange)'],
+            ['Remaining','~$1,114.36','Minus utilities → Apple Savings','var(--gold)'],
+          ].map(([c,a,d,col])=>h('tr',{key:c},h('td',null,c),h('td',{className:'bold',style:{color:col}},a),h('td',{className:'c-muted',style:{fontSize:12}},d))))
+        )
+      )
+    ),
+    h('div',{className:'alert a-gold'},'💡 Once Audi is paid off (~Nov 2026), redirect $246.75/mo to the Vision 2030 Home Down Payment Fund.'),
+    h('div',{className:'card'},
+      h('div',{className:'sec-ttl'},'Monthly Overview'),
+      h('div',{className:'g4'},
+        ...[['Total Take-Home','$6,634.72','2 × $3,317.36','var(--green)'],['Fixed Outflows','−$4,173.75','Rent + Audi + Hyundai','var(--red)'],['Committed Savings','−$2,000.00','Baby + India funds','var(--blue)'],['Flex Remaining','~$460.97','Utilities + Groceries + CC','var(--gold)']].map(([t,v,s,c])=>h('div',{key:t,className:'card-sm'},h('div',{className:'ct'},t),h('div',{className:'cv',style:{fontSize:18,color:c}},v),h('div',{className:'cs'},s)))
+      )
+    )
+  );
+}
+
+// ══════════════ DEBT ══════════════
+function Debt({computed,updateBase,discoverDays}){
+  const totalCc = computed.discover+computed.chase+computed.appleCc+computed.citiCc;
+  return h('div',null,
+    h('div',{className:'ph'},h('h2',null,'💳 Debt & Loans'),h('p',null,'Click any balance to update it — payoff estimates recalculate instantly')),
+    computed.discover>0&&h('div',{className:'alert a-red'},'🚨 ',h('strong',null,'Discover promo expires in '+discoverDays+' days (Jul 5, 2026).'),' Balance: '+fmt(computed.discover)+'. After expiry ~20%+ APR. Clear in ~'+Math.ceil(computed.discover/1370)+' months at $1,370/mo from Paycheck 1.'),
+    computed.discover<=0&&h('div',{className:'alert a-green'},'✅ Discover cleared! Redirect that freed cash to Vision 2030 home down payment.'),
+
+    h('div',{className:'sec-ttl'},'Credit Cards ',h('span',{className:'badge b-red'},fmt(totalCc)+' total')),
+    h('div',{className:'g2'},
+      ...[
+        {k:'discover',label:'Discover Card',  color:'var(--red)',   apr:'2.90% promo → ~20%+ after Jul 5, 2026'},
+        {k:'chase',   label:'Chase Card',     color:'var(--green)', apr:'Standard rate — keep at $0'},
+        {k:'appleCc', label:'Apple Card',     color:'var(--green)', apr:'Standard rate — keep at $0'},
+        {k:'citiCc',  label:'Citi Credit',    color:'var(--green)', apr:'Standard rate — keep at $0'},
+      ].map(({k,label,color,apr})=>
+        h('div',{key:k,className:'card',style:{borderLeft:'3px solid '+(computed[k]>0?color:'var(--green)')}},
+          h('div',{className:'ct'},label),
+          h(EditField,{value:computed[k],onChange:v=>updateBase(k,v),color:computed[k]>0&&k==='discover'?'var(--red)':'var(--green)',size:20}),
+          h('div',{className:'cs mt1'},apr),
+          k==='discover'&&computed[k]>0&&h('div',{style:{fontSize:12,color:'var(--muted)',marginTop:6}},'Payoff in ~'+Math.ceil(computed[k]/1370)+' months @ $1,370/mo')
+        )
+      )
+    ),
+
+    h('div',{className:'sec-ttl'},'Vehicle Loans'),
+    h('div',{className:'g2'},
+      h('div',{className:'card',style:{borderTop:'2px solid var(--orange)'}},
+        h('div',{className:'flex jb aic mb3'},
+          h('div',null,h('div',{style:{fontWeight:700,fontSize:15}},'2015 Audi A4'),h('div',{className:'c-muted',style:{fontSize:11.5}},'Due 13th • 2.24% APR')),
+          computed.audi<=0?h('span',{className:'badge b-green'},'✅ Paid Off!'):null
+        ),
+        h(EditField,{value:computed.audi,onChange:v=>updateBase('audi',v),color:'var(--orange)',size:22}),
+        computed.audi>0&&h('div',null,
+          h('div',{className:'prog mt2'},h('div',{className:'prog-fill',style:{width:pct(2204.50-computed.audi,2204.50)+'%',background:'var(--orange)'}})),
+          h('div',{style:{fontSize:11,color:'var(--muted)',marginTop:4}},'~'+Math.ceil(computed.audi/246.75)+' payments left · Payoff '+
+            new Date(Date.now()+Math.ceil(computed.audi/246.75)*30*86400000).toLocaleDateString('en-US',{month:'short',year:'numeric'}))
+        ),
+        computed.audi<=0&&h('div',{className:'alert a-green mt2'},'Redirect $246.75/mo → Vision 2030 Home Fund!')
+      ),
+      h('div',{className:'card',style:{borderTop:'2px solid var(--blue)'}},
+        h('div',{className:'flex jb aic mb3'},
+          h('div',null,h('div',{style:{fontWeight:700,fontSize:15}},'2026 Hyundai Tucson Hybrid'),h('div',{className:'c-muted',style:{fontSize:11.5}},'Due 30th • 0% APR • Ends Feb 2031')),
+          h('span',{className:'badge b-green'},'0% APR')
+        ),
+        h(EditField,{value:computed.hyundai,onChange:v=>updateBase('hyundai',v),color:'var(--blue)',size:22}),
+        h('div',{className:'prog mt2'},h('div',{className:'prog-fill',style:{width:pct(43500-computed.hyundai,43500)+'%',background:'var(--blue)'}})),
+        h('div',{style:{fontSize:11,color:'var(--muted)',marginTop:4}},'~'+Math.ceil(computed.hyundai/725)+' months remaining'),
+        h('div',{className:'alert a-blue mt2',style:{marginBottom:0}},'0% APR — no benefit to paying early. Keep $725/mo as scheduled.')
+      )
+    )
+  );
+}
+
+// ══════════════ BABY PLANNING ══════════════
+function Baby({computed}){
+  const hsaGoal=7029, babyGoal=12000;
+  return h('div',null,
+    h('div',{className:'ph'},h('h2',null,'👶 Baby Planning 2027'),h('p',null,'Balances shown here auto-update from the Savings tracker')),
+    h('div',{className:'g2'},
+      h('div',{className:'card'},
+        h('div',{className:'sec-ttl'},'Timeline & Insurance Plan'),
+        h('table',{className:'tbl'},
+          ...[['Target Confirmation','~May 2026'],['Expected Delivery','2027'],['Preferred Hospital','Lone Peak Hospital, South Jordan UT'],['2026 Medical Plan','Aetna HDHP 5000 (building HSA)'],['2027 Medical Plan','PPO 1000 (lower out-of-pocket for delivery)'],['Open Enrollment Action','Oct–Nov 2026: Switch HDHP → PPO 1000']].map(([l,v])=>h('tr',{key:l},h('td',{className:'lbl'},l),h('td',null,v)))
+        )
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'sec-ttl'},'Financial Readiness (Live)'),
+        h('div',{className:'mb4'},
+          h('div',{className:'ct'},'Baby Fund — Current Balance'),
+          h('div',{className:'cv c-green'},fmt(computed.baby)),
+          h('div',{className:'prog mt2'},h('div',{className:'prog-fill',style:{width:pct(computed.baby,babyGoal)+'%',background:'var(--green)'}})),
+          h('div',{style:{fontSize:11,color:'var(--muted)',marginTop:3}},pct(computed.baby,babyGoal)+'% of $12,000 goal · '+fmt(babyGoal-computed.baby)+' remaining')
+        ),
+        h('div',null,
+          h('div',{className:'ct'},'HSA Balance — For Medical Costs'),
+          h('div',{className:'cv c-blue'},fmt(computed.hsa)),
+          h('div',{className:'prog mt2'},h('div',{className:'prog-fill',style:{width:pct(computed.hsa,hsaGoal)+'%',background:'var(--blue)'}})),
+          h('div',{style:{fontSize:11,color:'var(--muted)',marginTop:3}},pct(computed.hsa,hsaGoal)+'% of $7,029 Dec 2026 projection')
+        )
+      )
+    ),
+    h('div',{className:'alert a-gold'},'⚠️  ',h('strong',null,'Open Enrollment Oct–Nov 2026:'),' Switch HDHP 5000 → PPO 1000. Once on PPO you can no longer contribute to HSA, but you can still SPEND existing HSA funds on qualifying medical expenses.'),
+    h('div',{className:'alert a-purple'},'💜 Baby arrives 2027 → child is ~3 years old by Vision 2030. Perfect timing to move into a permanent home. All goals align!')
+  );
+}
+
+// ══════════════ INDIA ══════════════
+function India(){
+  return h('div',null,
+    h('div',{className:'ph'},h('h2',null,'🌏 India Investment'),h('p',null,'Savings parked while evaluating options')),
+    h('div',{className:'g3 mb4'},
+      ...[['Sent Last Year','₹4,00,000','Already in India'],['2026 Monthly','$1,000','Parking in Citi'],['Year-End Total','~$12,000','Ready to transfer']].map(([t,v,s])=>h('div',{key:t,className:'card-sm'},h('div',{className:'ct'},t),h('div',{className:'cv',style:{fontSize:20,color:'var(--gold)'}},v),h('div',{className:'cs'},s)))
+    ),
+    h('div',{className:'card'},
+      h('div',{className:'sec-ttl'},'Options Under Evaluation'),
+      h('table',{className:'tbl'},
+        h('thead',null,h('tr',null,h('th',null,'Option'),h('th',null,'Risk'),h('th',null,'Liquidity'),h('th',null,'Notes'))),
+        h('tbody',null,...[
+          ['📈 Stock Market (NSE/BSE)','Medium','High','Mutual funds or direct stocks. Start any amount. Easy to manage from US.','var(--green)'],
+          ['🏡 Land / Real Estate','Medium','Low','Tier 2/3 city plots. Long-term upside. Needs trusted local agent.','var(--orange)'],
+          ['🥇 Gold — SGB','Low–Med','Medium','Sovereign Gold Bonds. Tax-free interest. 8-year lock-in.','var(--gold)'],
+          ['🏪 Business','High','Low','Family/local business. High risk/reward. Full due diligence needed.','var(--red)'],
+          ['🏦 NRE Fixed Deposit','Low','Medium','Safe, guaranteed. NRE FD interest completely tax-free in India.','var(--blue)'],
+        ].map(([opt,risk,liq,note,color])=>h('tr',{key:opt},h('td',{className:'bold',style:{color}},opt),h('td',null,h('span',{className:'badge',style:{background:color+'22',color}},risk)),h('td',null,liq),h('td',{className:'c-muted',style:{fontSize:12}},note))))
+      )
+    ),
+    h('div',{className:'alert a-gold'},'💡 Consider consulting a US–India cross-border financial advisor for FBAR/FATCA obligations if total India holdings exceed $10,000.')
+  );
+}
+
+// ══════════════ VISION 2030 ══════════════
+function Vision2030(){
+  return h('div',null,
+    h('div',{className:'ph'},h('h2',null,'🏠 Vision 2030 — Buy a Home'),h('p',null,'Assessment, roadmap & prerequisites')),
+    h('div',{className:'alert a-green'},'🏠 ',h('strong',null,'Verdict: 2030 is NOT too soon.'),' It\'s strategic and achievable. Key dependencies: (1) immigration clarity, (2) Discover cleared, (3) consistent down payment savings from 2027.'),
+    h('div',{className:'card mb4'},
+      h('div',{className:'sec-ttl'},'Why 2030 is the Right Target'),
+      h('table',{className:'tbl'},
+        h('thead',null,h('tr',null,h('th',null,'Factor'),h('th',null,'Assessment'),h('th',null,'Verdict'))),
+        h('tbody',null,...[
+          ['🛂 Immigration','By 2030, I-140/GC will be much clearer. Lenders strongly prefer PR/citizens.','✅ Ready'],
+          ['💰 Financial Runway','4 years to build down payment, clear Audi, eliminate Discover.','✅ Achievable'],
+          ['🚙 Tucson Loan','Near end of 5-yr term by 2030 — manageable alongside mortgage.','✅ Manageable'],
+          ['👶 Baby Settled','Child will be ~3 years old — perfect time to move into permanent home.','✅ Ideal'],
+          ['📈 Equity','Buying 2030 vs 2035 = 5 extra years of equity instead of rent.','✅ Smart'],
+          ['🏠 Market Entry','South Jordan area: $500K–$600K range. 10–20% down = $50K–$120K.','🟡 Save Now'],
+        ].map(([f,a,v])=>h('tr',{key:f},h('td',{className:'bold'},f),h('td',{className:'c-muted',style:{fontSize:12}},a),h('td',null,h('span',{className:'badge',style:v.startsWith('✅')?{background:'rgba(45,212,160,0.12)',color:'var(--green)'}:{background:'var(--gold-dim)',color:'var(--gold)'}},v)))))
+      )
+    ),
+    h('div',{className:'card mb4'},
+      h('div',{className:'sec-ttl'},'Down Payment Roadmap'),
+      ...[
+        {yr:'2026',icon:'🎯',title:'Foundation Year',desc:'Focus: Baby Fund → $12K, HSA → $7K, India Fund, Clear Discover. Home fund NOT started yet.',col:'rgba(91,168,255,0.15)'},
+        {yr:'2027',icon:'🚗',title:'Audi Freed Up → Redirect',desc:'Audi paid off (~Nov 2026). Redirect $246.75/mo to Home Fund. Baby arrives!',col:'rgba(45,212,160,0.15)'},
+        {yr:'2028',icon:'💰',title:'Accelerate',desc:'Increase home fund to $2,000–$3,000/mo as income grows. Add ~$24K–$36K this year.',col:'rgba(45,212,160,0.15)'},
+        {yr:'2029',icon:'📈',title:'Maintain & Monitor',desc:'Continue contributions. Monitor credit score (740+). Track SLC home market & interest rates.',col:'rgba(201,168,76,0.15)'},
+        {yr:'2030',icon:'🏠',title:'Purchase Decision',desc:'Assess: GC status, DTI, credit score, down payment ($50K–$72K+ saved), interest rates. Buy!',col:'rgba(201,168,76,0.15)'},
+      ].map(({yr,icon,title,desc,col})=>h('div',{key:yr,className:'tl-item'},h('div',{className:'tl-dot',style:{background:col}},icon),h('div',null,h('div',{className:'tl-yr'},yr),h('div',{className:'tl-title'},title),h('div',{className:'tl-desc'},desc))))
+    ),
+    h('div',{className:'sec-ttl'},'Prerequisites Checklist'),
+    h('div',{className:'g2'},
+      ...[
+        {t:'Green Card / I-140',d:'Strongly preferred before mortgage. Better rates, more lenders, no visa expiry risk.',c:'var(--blue)',i:'🛂'},
+        {t:'Discover Cleared',d:'$0 balance needed. Improves your DTI ratio significantly for qualification.',c:'var(--red)',i:'💳'},
+        {t:'Down Payment $50K–$120K',d:'10–20% on a $500K–$600K South Jordan home.',c:'var(--green)',i:'💰'},
+        {t:'Emergency Fund ~$20K',d:'3–6 months expenses, kept SEPARATE from down payment.',c:'var(--orange)',i:'🛡️'},
+        {t:'Credit Score 740+',d:'Maintain 740+ for best mortgage rates. Keep card utilization below 10%.',c:'var(--purple)',i:'📊'},
+        {t:'Mortgage Pre-Approval',d:'Get pre-approved 6–12 months before target purchase. Shop 3+ lenders.',c:'var(--gold)',i:'📋'},
+      ].map(({t,d,c,i})=>h('div',{key:t,className:'card',style:{borderLeft:'3px solid '+c}},h('div',{className:'flex aic gap2 mb2'},h('span',{style:{fontSize:18}},i),h('div',{className:'semi',style:{color:c}},t)),h('div',{className:'c-muted',style:{fontSize:12.5,lineHeight:1.5}},d)))
+    )
+  );
+}
+
+// ══════════════ VEHICLES ══════════════
+function Vehicles({computed,updateBase}){
+  return h('div',null,
+    h('div',{className:'ph'},h('h2',null,'🚗 Vehicles'),h('p',null,'Click balance to update after each payment')),
+    h('div',{className:'g2'},
+      h('div',{className:'card',style:{borderTop:'2px solid var(--orange)'}},
+        h('div',{className:'flex jb aic mb3'},h('div',null,h('div',{style:{fontWeight:700,fontSize:16}},'2015 Audi A4'),h('div',{className:'c-muted',style:{fontSize:12}},'Payment due 13th of each month')),computed.audi<=0&&h('span',{className:'badge b-green'},'✅ Paid Off!')),
+        h(EditField,{value:computed.audi,onChange:v=>updateBase('audi',v),color:'var(--orange)',size:24}),
+        h('table',{className:'tbl mt3'},...[['Monthly Payment','$246.75'],['Interest Rate','2.24% APR'],['Payments Left',computed.audi>0?Math.ceil(computed.audi/246.75):'PAID OFF'],['Est. Payoff',computed.audi>0?new Date(Date.now()+Math.ceil(computed.audi/246.75)*30*86400000).toLocaleDateString('en-US',{month:'long',year:'numeric'}):'Complete']].map(([l,v])=>h('tr',{key:l},h('td',{className:'lbl'},l),h('td',null,v)))),
+        computed.audi>0&&h('div',{className:'prog mt3'},h('div',{className:'prog-fill',style:{width:pct(2204.50-computed.audi,2204.50)+'%',background:'var(--orange)'}})),
+        computed.audi<=0&&h('div',{className:'alert a-green mt3'},'Redirect $246.75/mo to Vision 2030 Home Down Payment Fund!')
+      ),
+      h('div',{className:'card',style:{borderTop:'2px solid var(--blue)'}},
+        h('div',{className:'flex jb aic mb3'},h('div',null,h('div',{style:{fontWeight:700,fontSize:16}},'2026 Hyundai Tucson Hybrid'),h('div',{className:'c-muted',style:{fontSize:12}},'Payment due 30th · First payment Mar 30, 2026')),h('span',{className:'badge b-blue'},'0% APR')),
+        h(EditField,{value:computed.hyundai,onChange:v=>updateBase('hyundai',v),color:'var(--blue)',size:24}),
+        h('table',{className:'tbl mt3'},...[['Purchase Price','$46,500'],['Down Payment','$3,000'],['Amount Financed','$43,500'],['Monthly Payment','$725.00'],['APR','0%'],['Term End','~February 2031'],['Months Remaining',computed.hyundai>0?Math.ceil(computed.hyundai/725):'Paid off']].map(([l,v])=>h('tr',{key:l},h('td',{className:'lbl'},l),h('td',null,v)))),
+        h('div',{className:'prog mt3'},h('div',{className:'prog-fill',style:{width:pct(43500-computed.hyundai,43500)+'%',background:'var(--blue)'}})),
+        h('div',{className:'alert a-blue mt3',style:{marginBottom:0}},'0% APR — no benefit to paying early. Keep $725/mo scheduled and deploy extra cash to higher-priority goals.')
+      )
+    )
+  );
+}
+
+
+// ══════════════ PAYCHECK LOG ══════════════
+function PaycheckLog({checks,addCheck,updateCheck,deleteCheck}){
+  const GROSS = 5150.00;
+  const NET   = 3317.36;
+
+  // Fixed allocations per paycheck type
+  const FIXED_1 = {audi:246.75, babyFund:700, indiaFund:1000};  // 5th
+  const FIXED_2 = {rent:1478, hyundai:725};                       // 20th
+
+  const [form, setForm] = useState({
+    date:'', type:'5th',
+    // variable fields
+    groceries:'', ccPayment:'', gasElectric:'', appleSavings:'', other:'', otherNote:'',
+    // override fixed (if needed)
+    audi:'', babyFund:'', indiaFund:'', rent:'', hyundai:''
+  });
+  const [adding, setAdding] = useState(false);
+  const [expandId, setExpandId] = useState(null);
+
+  const setF = (k,v) => setForm(f=>({...f,[k]:v}));
+
+  const resolveFixed = (f) => f.type==='5th'
+    ? { audi: parseFloat(f.audi)||FIXED_1.audi, babyFund: parseFloat(f.babyFund)||FIXED_1.babyFund, indiaFund: parseFloat(f.indiaFund)||FIXED_1.indiaFund, rent:0, hyundai:0 }
+    : { rent: parseFloat(f.rent)||FIXED_2.rent, hyundai: parseFloat(f.hyundai)||FIXED_2.hyundai, audi:0, babyFund:0, indiaFund:0 };
+
+  const totalAlloc = (f) => {
+    const fx = resolveFixed(f);
+    return fx.audi + fx.babyFund + fx.indiaFund + fx.rent + fx.hyundai +
+      (parseFloat(f.groceries)||0) + (parseFloat(f.ccPayment)||0) +
+      (parseFloat(f.gasElectric)||0) + (parseFloat(f.appleSavings)||0) + (parseFloat(f.other)||0);
+  };
+
+  const leftover = (f) => NET - totalAlloc(f);
+
+  const saveEntry = () => {
+    if(!form.date){ alert('Please select a date'); return; }
+    const fx = resolveFixed(form);
+    addCheck({
+      date: form.date, type: form.type,
+      gross: GROSS, net: NET,
+      ...fx,
+      groceries:   parseFloat(form.groceries)||0,
+      ccPayment:   parseFloat(form.ccPayment)||0,
+      gasElectric: parseFloat(form.gasElectric)||0,
+      appleSavings:parseFloat(form.appleSavings)||0,
+      other:       parseFloat(form.other)||0,
+      otherNote:   form.otherNote,
+      leftover:    leftover(form)
+    });
+    setForm({date:'',type:'5th',groceries:'',ccPayment:'',gasElectric:'',appleSavings:'',other:'',otherNote:'',audi:'',babyFund:'',indiaFund:'',rent:'',hyundai:''});
+    setAdding(false);
+  };
+
+  // Yearly totals
+  const ytd = (field) => checks.reduce((s,c)=>s+(c[field]||0),0);
+  const totalSpent = (c) => (c.audi||0)+(c.babyFund||0)+(c.indiaFund||0)+(c.rent||0)+(c.hyundai||0)+(c.groceries||0)+(c.ccPayment||0)+(c.gasElectric||0)+(c.appleSavings||0)+(c.other||0);
+
+  const fmt2 = n => n>0?'$'+Number(n).toFixed(2):n===0?'—':'$'+Number(n).toFixed(2);
+  const clr  = n => n>0?'var(--green)':n<0?'var(--red)':'var(--muted)';
+
+  const sorted = [...checks].sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  return h('div',null,
+    h('div',{className:'ph'},
+      h('h2',null,'💵 Paycheck Log'),
+      h('p',null,'Record every 5th & 20th paycheck and track exactly where each dollar goes')
+    ),
+
+    // YTD SUMMARY CARDS
+    checks.length>0 && h('div',null,
+      h('div',{className:'sec-ttl'},'Year-to-Date Summary ('+checks.length+' paychecks)'),
+      h('div',{className:'g4'},
+        ...[
+          {label:'Total Gross Earned', val:ytd('gross'),  color:'var(--green)'},
+          {label:'Total Take-Home',    val:ytd('net'),    color:'var(--green)'},
+          {label:'Total to Savings',   val:ytd('babyFund')+ytd('indiaFund')+ytd('appleSavings'), color:'var(--blue)'},
+          {label:'Total to Debt',      val:ytd('audi')+ytd('hyundai')+ytd('ccPayment'), color:'var(--orange)'},
+        ].map(({label,val,color})=>
+          h('div',{key:label,className:'card-sm'},
+            h('div',{className:'ct'},label),
+            h('div',{className:'cv',style:{fontSize:19,color}},fmt(val))
+          )
+        )
+      ),
+      h('div',{className:'g4'},
+        ...[
+          {label:'Total Rent Paid',       val:ytd('rent'),       color:'var(--muted)'},
+          {label:'Total Groceries',        val:ytd('groceries'),  color:'var(--muted)'},
+          {label:'Total Gas & Electric',   val:ytd('gasElectric'),color:'var(--muted)'},
+          {label:'Total Leftover/Unspent', val:ytd('leftover'),   color:'var(--gold)'},
+        ].map(({label,val,color})=>
+          h('div',{key:label,className:'card-sm'},
+            h('div',{className:'ct'},label),
+            h('div',{className:'cv',style:{fontSize:19,color}},fmt(val))
+          )
+        )
+      )
+    ),
+
+    // ADD NEW BUTTON
+    h('div',{className:'flex jb aic mb3'},
+      h('div',{className:'sec-ttl',style:{flex:1,marginBottom:0}},'Paycheck Entries'),
+      !adding && h('button',{
+        className:'btn-add',
+        style:{background:'rgba(45,212,160,0.12)',border:'1px solid rgba(45,212,160,0.3)',color:'var(--green)',padding:'7px 16px',borderRadius:'8px',fontSize:13,fontFamily:'Outfit,sans-serif',cursor:'pointer',fontWeight:700},
+        onClick:()=>setAdding(true)
+      },'+ Add Paycheck')
+    ),
+
+    // ADD FORM
+    adding && h('div',{className:'card mb4',style:{border:'1px solid rgba(45,212,160,0.3)'}},
+      h('div',{className:'sec-ttl'},'New Paycheck Entry'),
+
+      // Date + type
+      h('div',{className:'g2 mb3'},
+        h('div',null,
+          h('div',{style:{fontSize:10,fontWeight:700,letterSpacing:1,textTransform:'uppercase',color:'var(--muted)',marginBottom:5}},'Pay Date'),
+          h('input',{className:'inp',type:'date',value:form.date,onChange:e=>setF('date',e.target.value)})
+        ),
+        h('div',null,
+          h('div',{style:{fontSize:10,fontWeight:700,letterSpacing:1,textTransform:'uppercase',color:'var(--muted)',marginBottom:5}},'Paycheck Type'),
+          h('select',{className:'inp',value:form.type,onChange:e=>setF('type',e.target.value),style:{cursor:'pointer'}},
+            h('option',{value:'5th'},'5th — Paycheck 1'),
+            h('option',{value:'20th'},'20th — Paycheck 2')
+          )
+        )
+      ),
+
+      // Fixed allocations (pre-filled, editable)
+      h('div',{className:'sec-ttl',style:{fontSize:10}},'Fixed Allocations (pre-filled — edit only if different)'),
+      form.type==='5th'
+        ? h('div',{className:'g3 mb3'},
+            ...[
+              {k:'audi',      label:'Audi A4 Loan',   def:FIXED_1.audi},
+              {k:'babyFund',  label:'Baby Fund',       def:FIXED_1.babyFund},
+              {k:'indiaFund', label:'India Fund',      def:FIXED_1.indiaFund},
+            ].map(({k,label,def})=>
+              h('div',{key:k},
+                h('div',{style:{fontSize:10,fontWeight:700,letterSpacing:1,textTransform:'uppercase',color:'var(--muted)',marginBottom:5}},label),
+                h('input',{className:'inp',type:'number',placeholder:String(def),value:form[k],onChange:e=>setF(k,e.target.value)}),
+                h('div',{style:{fontSize:10,color:'var(--faint)',marginTop:2}},'Default: $'+def)
+              )
+            )
+          )
+        : h('div',{className:'g2 mb3'},
+            ...[
+              {k:'rent',    label:'Apartment Rent', def:FIXED_2.rent},
+              {k:'hyundai', label:'Hyundai Loan',   def:FIXED_2.hyundai},
+            ].map(({k,label,def})=>
+              h('div',{key:k},
+                h('div',{style:{fontSize:10,fontWeight:700,letterSpacing:1,textTransform:'uppercase',color:'var(--muted)',marginBottom:5}},label),
+                h('input',{className:'inp',type:'number',placeholder:String(def),value:form[k],onChange:e=>setF(k,e.target.value)}),
+                h('div',{style:{fontSize:10,color:'var(--faint)',marginTop:2}},'Default: $'+def)
+              )
+            )
+          ),
+
+      // Variable allocations
+      h('div',{className:'sec-ttl',style:{fontSize:10}},'Variable Expenses (enter actual amounts)'),
+      h('div',{className:'g3 mb3'},
+        ...[
+          {k:'groceries',    label:'Groceries'},
+          {k:'ccPayment',    label:'Credit Card Payment'},
+          {k:'gasElectric',  label:'Gas + Electric'},
+          {k:'appleSavings', label:'Apple Savings'},
+          {k:'other',        label:'Other'},
+          {k:'otherNote',    label:'Other — description', text:true},
+        ].map(({k,label,text})=>
+          h('div',{key:k},
+            h('div',{style:{fontSize:10,fontWeight:700,letterSpacing:1,textTransform:'uppercase',color:'var(--muted)',marginBottom:5}},label),
+            h('input',{className:'inp',type:text?'text':'number',placeholder:text?'e.g. Amazon, medical...':'0.00',value:form[k],onChange:e=>setF(k,e.target.value)})
+          )
+        )
+      ),
+
+      // Running total
+      h('div',{style:{background:'var(--bg)',borderRadius:9,padding:'12px 16px',marginBottom:16,border:'1px solid var(--border)'}},
+        h('div',{className:'flex jb aic'},
+          h('span',{style:{fontSize:12,color:'var(--muted)'}},'Net Take-Home'),
+          h('span',{className:'bold c-green'},fmt(NET))
+        ),
+        h('div',{className:'flex jb aic mt1'},
+          h('span',{style:{fontSize:12,color:'var(--muted)'}},'Total Allocated'),
+          h('span',{className:'bold',style:{color:'var(--orange)'}},fmt(totalAlloc(form)))
+        ),
+        h('div',{style:{height:1,background:'var(--border)',margin:'8px 0'}}),
+        h('div',{className:'flex jb aic'},
+          h('span',{style:{fontSize:13,fontWeight:700}},'Unallocated / Leftover'),
+          h('span',{className:'bold',style:{color:clr(leftover(form)),fontSize:16}},fmt(leftover(form)))
+        )
+      ),
+
+      // Actions
+      h('div',{className:'flex gap2'},
+        h('button',{style:{background:'rgba(45,212,160,0.12)',border:'1px solid rgba(45,212,160,0.3)',color:'var(--green)',padding:'8px 20px',borderRadius:'8px',fontSize:13,fontFamily:'Outfit,sans-serif',cursor:'pointer',fontWeight:700},onClick:saveEntry},'✓ Save Paycheck'),
+        h('button',{style:{background:'transparent',border:'1px solid var(--border)',color:'var(--muted)',padding:'8px 16px',borderRadius:'8px',fontSize:13,fontFamily:'Outfit,sans-serif',cursor:'pointer'},onClick:()=>setAdding(false)},'Cancel')
+      )
+    ),
+
+    // ENTRIES LIST
+    checks.length===0 && !adding && h('div',{className:'card',style:{textAlign:'center',padding:'40px 20px',color:'var(--muted)'}},
+      h('div',{style:{fontSize:32,marginBottom:10}},'💵'),
+      h('div',{style:{fontSize:15,fontWeight:600,marginBottom:6}},'No paychecks logged yet'),
+      h('div',{style:{fontSize:13}},'Click "+ Add Paycheck" to record your first entry')
+    ),
+
+    sorted.length>0 && h('div',{className:'card'},
+      h('div',{style:{overflowX:'auto'}},
+        h('table',{className:'tbl'},
+          h('thead',null,
+            h('tr',null,
+              h('th',null,'Date'),
+              h('th',null,'Type'),
+              h('th',null,'Gross'),
+              h('th',null,'Net'),
+              h('th',null,'Rent'),
+              h('th',null,'Audi'),
+              h('th',null,'Hyundai'),
+              h('th',null,'Baby Fund'),
+              h('th',null,'India Fund'),
+              h('th',null,'Groceries'),
+              h('th',null,'CC Pmt'),
+              h('th',null,'Gas+Elec'),
+              h('th',null,'Apple Sav'),
+              h('th',null,'Other'),
+              h('th',{style:{color:'var(--gold)'}},'Leftover'),
+              h('th',null,'')
+            )
+          ),
+          h('tbody',null,
+            ...sorted.map(c=>
+              h('tr',{key:c.id,style:{cursor:'pointer'},onClick:()=>setExpandId(expandId===c.id?null:c.id)},
+                h('td',{className:'bold'},new Date(c.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})),
+                h('td',null,h('span',{className:'badge '+(c.type==='5th'?'b-blue':'b-purple')},c.type==='5th'?'5th':'20th')),
+                h('td',{className:'c-green'},fmt(c.gross)),
+                h('td',{className:'c-green bold'},fmt(c.net)),
+                h('td',null,c.rent>0?fmt(c.rent):'—'),
+                h('td',null,c.audi>0?fmt(c.audi):'—'),
+                h('td',null,c.hyundai>0?fmt(c.hyundai):'—'),
+                h('td',null,c.babyFund>0?fmt(c.babyFund):'—'),
+                h('td',null,c.indiaFund>0?fmt(c.indiaFund):'—'),
+                h('td',null,c.groceries>0?fmt(c.groceries):'—'),
+                h('td',null,c.ccPayment>0?fmt(c.ccPayment):'—'),
+                h('td',null,c.gasElectric>0?fmt(c.gasElectric):'—'),
+                h('td',null,c.appleSavings>0?fmt(c.appleSavings):'—'),
+                h('td',null,c.other>0?h('span',{title:c.otherNote||''},fmt(c.other)):'—'),
+                h('td',{className:'bold',style:{color:clr(c.leftover)}},fmt(c.leftover)),
+                h('td',null,
+                  h('button',{
+                    style:{background:'rgba(240,112,112,0.1)',border:'none',color:'var(--red)',padding:'3px 9px',borderRadius:5,cursor:'pointer',fontSize:12},
+                    onClick:e=>{e.stopPropagation();deleteCheck(c.id);}
+                  },'✕')
+                )
+              )
+            ),
+            // TOTALS ROW
+            h('tr',{style:{borderTop:'2px solid var(--border2)',background:'rgba(255,255,255,0.02)'}},
+              h('td',{className:'bold c-gold',colSpan:2},'YTD TOTALS'),
+              h('td',{className:'bold c-green'},fmt(ytd('gross'))),
+              h('td',{className:'bold c-green'},fmt(ytd('net'))),
+              h('td',{className:'bold'},fmt(ytd('rent'))),
+              h('td',{className:'bold'},fmt(ytd('audi'))),
+              h('td',{className:'bold'},fmt(ytd('hyundai'))),
+              h('td',{className:'bold'},fmt(ytd('babyFund'))),
+              h('td',{className:'bold'},fmt(ytd('indiaFund'))),
+              h('td',{className:'bold'},fmt(ytd('groceries'))),
+              h('td',{className:'bold'},fmt(ytd('ccPayment'))),
+              h('td',{className:'bold'},fmt(ytd('gasElectric'))),
+              h('td',{className:'bold'},fmt(ytd('appleSavings'))),
+              h('td',{className:'bold'},fmt(ytd('other'))),
+              h('td',{className:'bold c-gold'},fmt(ytd('leftover'))),
+              h('td',null)
+            )
+          )
+        )
+      )
+    )
+  );
+}
+
+// ── RENDER ──
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered'))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+</script>
+</body>
+</html>
